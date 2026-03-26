@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}Balaji Enterprises — Cold Drinks Management System{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-blobs">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-pill"><span class="pill-dot"></span> Live Inventory Management</div>
+      <h1>Manage Your <span class="hero-em">Cold Drinks</span> Business Smartly</h1>
+      <p>Balaji Enterprises brings you a powerful, easy-to-use platform to track stock, record sales, and grow your cold drinks distribution business.</p>
+      <div class="hero-actions">
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Start Free Today</a>
+        <a href="{{ url_for('features') }}" class="btn btn-outline btn-lg">See Features</a>
+      </div>
+      <div class="hero-nums">
+        <div class="hn"><span>1000+</span><label>Bottles Tracked Daily</label></div>
+        <div class="hn-sep"></div>
+        <div class="hn"><span>50+</span><label>Drink Brands</label></div>
+        <div class="hn-sep"></div>
+        <div class="hn"><span>99%</span><label>Accuracy Rate</label></div>
+      </div>
+    </div>
+    <div class="hero-cards">
+      <div class="hc hc-sale">
+        <div class="hc-icon"><i class="fas fa-receipt"></i></div>
+        <div>
+          <div class="hc-t">Today's Sales</div>
+          <div class="hc-v">₹ 18,450</div>
+        </div>
+      </div>
+      <div class="hc hc-stock">
+        <div class="hc-icon"><i class="fas fa-boxes-stacked"></i></div>
+        <div>
+          <div class="hc-t">In Stock</div>
+          <div class="hc-v">2,840 bottles</div>
+        </div>
+      </div>
+      <div class="hc hc-alert">
+        <div class="hc-icon"><i class="fas fa-bell"></i></div>
+        <div>
+          <div class="hc-t">Low Stock Alert</div>
+          <div class="hc-v">Pepsi 500ml</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BRANDS WE HANDLE -->
+<section class="brands-strip">
+  <div class="bs-inner">
+    <div class="bs-label">Brands We Distribute</div>
+    <div class="bs-list">
+      {% for brand in ['Coca-Cola','Pepsi','Sprite','Fanta','Limca','Thums Up','7UP','Mountain Dew','Maaza','Slice'] %}
+      <span class="bs-item">{{ brand }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES PREVIEW -->
+<section class="section sec-light">
+  <div class="container">
+    <div class="sec-head">
+      <div class="sec-tag">Core Features</div>
+      <h2>Everything your cold drinks business needs</h2>
+      <p>One platform to track inventory, sales, and insights for your distribution operations.</p>
+    </div>
+    <div class="feat-grid">
+      {% for icon,title,desc,col in [
+        ('fas fa-bottle-water','Stock Management','Track every bottle, can and pack in real-time with category-level visibility.','#00b4d8'),
+        ('fas fa-arrow-right-arrow-left','Sales Recording','Log purchases and sales instantly — stock auto-updates on every transaction.','#06d6a0'),
+        ('fas fa-chart-column','Analytics Dashboard','Visual charts for category-wise stock and monthly revenue trends.','#ffd166'),
+        ('fas fa-triangle-exclamation','Low Stock Alerts','Instant alerts when any product drops below minimum threshold.','#ef476f'),
+        ('fas fa-file-invoice','Transaction History','Full audit log of every stock-in and sale-out event.','#a855f7'),
+        ('fas fa-shield-halved','Secure & Reliable','Role-based access, password hashing, and session management built-in.','#f97316'),
+      ] %}
+      <div class="fp-card">
+        <div class="fp-icon" style="background:{{ col }}1a;color:{{ col }}"><i class="{{ icon }}"></i></div>
+        <h3>{{ title }}</h3>
+        <p>{{ desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section">
+  <div class="container">
+    <div class="sec-head">
+      <div class="sec-tag">How It Works</div>
+      <h2>Up and running in minutes</h2>
+    </div>
+    <div class="steps">
+      {% for n,t,d in [
+        ('01','Create Account','Register your business account and set up your profile in under a minute.'),
+        ('02','Add Your Products','Enter your cold drink stock — brands, quantities, prices and suppliers.'),
+        ('03','Record Every Move','Log every sale and purchase. Inventory updates automatically.'),
+        ('04','Track & Grow','Use analytics to understand trends and optimize your distribution.'),
+      ] %}
+      <div class="step">
+        <div class="step-n">{{ n }}</div>
+        <h3>{{ t }}</h3>
+        <p>{{ d }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-band">
+  <div class="container">
+    <h2>Ready to take control of your cold drinks business?</h2>
+    <p>Join Balaji Enterprises management platform and run smarter operations from day one.</p>
+    <div class="cta-row">
+      <a href="{{ url_for('register') }}" class="btn btn-white btn-lg">Create Free Account</a>
+      <a href="{{ url_for('contact') }}" class="btn btn-ghost-w btn-lg">Contact Us</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

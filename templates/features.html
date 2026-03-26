@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Features — Balaji Enterprises{% endblock %}
+{% block content %}
+
+<section class="page-banner">
+  <div class="container">
+    <div class="pb-pill"><i class="fas fa-bolt"></i> Platform Features</div>
+    <h1>Built for <span class="em-blue">Cold Drinks</span> Businesses</h1>
+    <p>A purpose-built inventory and sales management platform for beverage distributors.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="big-feat-grid">
+      {% for icon,t,d,c in [
+        ('fas fa-bottle-water','Product Inventory','Manage all cold drink SKUs with brand, category, quantity, unit, MRP, cost price, supplier and expiry date tracking.','#00b4d8'),
+        ('fas fa-arrow-right-arrow-left','Stock Transactions','Record stock IN (purchases) and OUT (sales) with auto quantity recalculation and full price tracking.','#06d6a0'),
+        ('fas fa-chart-column','Visual Analytics','Category-wise stock charts and monthly revenue bar graphs — see the big picture at a glance.','#ffd166'),
+        ('fas fa-triangle-exclamation','Low Stock Warnings','Products under 10 units are automatically flagged so you never run out unexpectedly.','#ef476f'),
+        ('fas fa-file-lines','Full Audit Trail','Every transaction is logged — who did it, when, what product, quantity and price.','#a855f7'),
+        ('fas fa-user-shield','Role-Based Access','Admins see all users and all data. Users manage only their own inventory in their workspace.','#f97316'),
+        ('fas fa-magnifying-glass','Product Search','Instantly search and filter your product list by name, category or supplier.','#00b4d8'),
+        ('fas fa-mobile-screen','Fully Responsive','Works beautifully on desktop, tablet and mobile — manage inventory on the go.','#06d6a0'),
+      ] %}
+      <div class="bf-card">
+        <div class="bf-icon" style="background:{{ c }}18;color:{{ c }}"><i class="{{ icon }}"></i></div>
+        <h3>{{ t }}</h3>
+        <p>{{ d }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section sec-light">
+  <div class="container">
+    <div class="sec-head">
+      <div class="sec-tag">Simple Process</div>
+      <h2>How It Works</h2>
+    </div>
+    <div class="hw-grid">
+      {% for n,t,d in [
+        ('01','Register','Create your account in seconds. No credit card needed.'),
+        ('02','Add Products','Enter your cold drink SKUs with all details.'),
+        ('03','Record Sales','Log every sale — stock auto-adjusts instantly.'),
+        ('04','Analyse','View charts and trends from your dashboard.'),
+      ] %}
+      <div class="hw-card">
+        <div class="hw-n">{{ n }}</div>
+        <h3>{{ t }}</h3>
+        <p>{{ d }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="container">
+    <h2>Ready to get started?</h2>
+    <p>Create your free Balaji Enterprises account and manage your cold drinks business today.</p>
+    <div class="cta-row">
+      <a href="{{ url_for('register') }}" class="btn btn-white btn-lg">Get Started Free</a>
+      <a href="{{ url_for('login') }}" class="btn btn-ghost-w btn-lg">Sign In</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

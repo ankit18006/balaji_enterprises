@@ -1,0 +1,379 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — Balaji Enterprises{% endblock %}
+{% block head %}<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>{% endblock %}
+{% block content %}
+
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-profile">
+      <div class="sb-av">{{ session.name[0].upper() }}</div>
+      <div class="sb-name">{{ session.name }}</div>
+      <div class="sb-role">Inventory Manager</div>
+    </div>
+    <nav class="sb-nav">
+      <a href="#overview" class="sn active"><i class="fas fa-gauge"></i>Overview</a>
+      <a href="#inventory" class="sn"><i class="fas fa-boxes-stacked"></i>Inventory</a>
+      <a href="#sales" class="sn"><i class="fas fa-receipt"></i>Sales Log</a>
+      <a href="#alerts" class="sn">
+        <i class="fas fa-bell"></i>Alerts
+        {% if low_stock %}<span class="sn-badge">{{ low_stock|length }}</span>{% endif %}
+      </a>
+    </nav>
+    <div class="sb-bottom">
+      <a href="{{ url_for('logout') }}" class="sn sn-logout"><i class="fas fa-right-from-bracket"></i>Logout</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="app-main">
+    <div class="am-top">
+      <div>
+        <h1 class="am-title">Dashboard</h1>
+        <p class="am-sub">Hi {{ session.name }}, here's your inventory overview</p>
+      </div>
+      <button class="btn btn-primary" onclick="show('addModal')">
+        <i class="fas fa-plus"></i> Add Product
+      </button>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="sc-grid" id="overview">
+      <div class="sc-card">
+        <div class="sc-ic" style="background:#00b4d81a;color:#00b4d8"><i class="fas fa-bottle-water"></i></div>
+        <div class="sc-info"><div class="sc-n">{{ total_products }}</div><div class="sc-l">Total Products</div></div>
+      </div>
+      <div class="sc-card">
+        <div class="sc-ic" style="background:#06d6a01a;color:#06d6a0"><i class="fas fa-boxes-stacked"></i></div>
+        <div class="sc-info"><div class="sc-n">{{ total_stock }}</div><div class="sc-l">Total Stock Units</div></div>
+      </div>
+      <div class="sc-card">
+        <div class="sc-ic" style="background:#ffd1661a;color:#ffd166"><i class="fas fa-indian-rupee-sign"></i></div>
+        <div class="sc-info"><div class="sc-n">₹{{ "%.0f"|format(total_value) }}</div><div class="sc-l">Inventory Value</div></div>
+      </div>
+      <div class="sc-card">
+        <div class="sc-ic" style="background:#ef476f1a;color:#ef476f"><i class="fas fa-triangle-exclamation"></i></div>
+        <div class="sc-info"><div class="sc-n">{{ low_stock|length }}</div><div class="sc-l">Low Stock Items</div></div>
+      </div>
+      <div class="sc-card">
+        <div class="sc-ic" style="background:#a855f71a;color:#a855f7"><i class="fas fa-chart-line"></i></div>
+        <div class="sc-info"><div class="sc-n">₹{{ "%.0f"|format(today_sales) }}</div><div class="sc-l">Today's Revenue</div></div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="ch-row">
+      <div class="ch-card">
+        <h3>Stock by Category</h3>
+        <canvas id="catChart" height="210"></canvas>
+      </div>
+      <div class="ch-card">
+        <h3>Monthly Revenue</h3>
+        <canvas id="revChart" height="210"></canvas>
+      </div>
+    </div>
+
+    <!-- LOW STOCK ALERTS -->
+    {% if low_stock %}
+    <div class="alert-strip" id="alerts">
+      <div class="as-hdr"><i class="fas fa-triangle-exclamation"></i> Low Stock Alerts ({{ low_stock|length }})</div>
+      <div class="as-list">
+        {% for p in low_stock %}
+        <div class="as-row">
+          <span class="asr-name">{{ p.name }}</span>
+          <span class="asr-brand">{{ p.brand }}</span>
+          <span class="asr-qty">{{ p.quantity }} {{ p.unit }}</span>
+          <button class="btn btn-sm btn-cyan" onclick="showSale({{ p.id }},'{{ p.name }}',{{ p.quantity }},{{ p.price }})">
+            <i class="fas fa-plus"></i> Restock
+          </button>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- INVENTORY TABLE -->
+    <div class="data-card" id="inventory">
+      <div class="dc-hdr">
+        <h3><i class="fas fa-boxes-stacked"></i> My Inventory</h3>
+        <input type="text" id="searchBox" class="search-box" placeholder="Search products..." onkeyup="filterTable()"/>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl" id="invTable">
+          <thead>
+            <tr>
+              <th>#</th><th>Name</th><th>Brand</th><th>Category</th>
+              <th>Qty</th><th>Unit</th><th>Cost</th><th>MRP</th>
+              <th>Supplier</th><th>Expiry</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in products %}
+            <tr {% if p.quantity<10 %}class="row-low"{% endif %}>
+              <td>{{ loop.index }}</td>
+              <td><b>{{ p.name }}</b></td>
+              <td>{{ p.brand or '—' }}</td>
+              <td><span class="badge-cat">{{ p.category }}</span></td>
+              <td><b class="{% if p.quantity<10 %}text-danger{% endif %}">{{ p.quantity }}</b></td>
+              <td>{{ p.unit }}</td>
+              <td>₹{{ "%.2f"|format(p.price) }}</td>
+              <td>₹{{ "%.2f"|format(p.mrp) }}</td>
+              <td>{{ p.supplier or '—' }}</td>
+              <td>{{ p.expiry_date or '—' }}</td>
+              <td class="act-btns">
+                <button class="btn btn-sm btn-edit" onclick="showEdit({{ p.id }},'{{ p.name }}','{{ p.brand }}','{{ p.category }}',{{ p.quantity }},'{{ p.unit }}',{{ p.price }},{{ p.mrp }},'{{ p.supplier or '' }}','{{ p.expiry_date or '' }}','{{ p.notes or '' }}')">
+                  <i class="fas fa-pen"></i>
+                </button>
+                <button class="btn btn-sm btn-cyan" onclick="showSale({{ p.id }},'{{ p.name }}',{{ p.quantity }},{{ p.price }})">
+                  <i class="fas fa-receipt"></i>
+                </button>
+                <a href="{{ url_for('delete_product', pid=p.id) }}" class="btn btn-sm btn-del" onclick="return confirm('Delete {{ p.name }}?')">
+                  <i class="fas fa-trash"></i>
+                </a>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="11" class="tbl-empty">No products yet. Click "Add Product" to begin!</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SALES LOG -->
+    <div class="data-card" id="sales">
+      <div class="dc-hdr"><h3><i class="fas fa-receipt"></i> Recent Sales Log</h3></div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr><th>#</th><th>Product</th><th>Type</th><th>Qty</th><th>Price</th><th>Total</th><th>Customer</th><th>Note</th><th>Date</th></tr>
+          </thead>
+          <tbody>
+            {% for s in recent_sales %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>{{ s.pname }}</td>
+              <td><span class="badge-tx {{ 's-in' if s.type=='IN' else 's-out' }}">{{ s.type }}</span></td>
+              <td>{{ s.quantity }}</td>
+              <td>₹{{ "%.2f"|format(s.price) }}</td>
+              <td>₹{{ "%.2f"|format(s.total) }}</td>
+              <td>{{ s.customer or '—' }}</td>
+              <td>{{ s.note or '—' }}</td>
+              <td>{{ s.created_at[:16] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9" class="tbl-empty">No transactions recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ADD PRODUCT MODAL -->
+<div class="modal-bg" id="addModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3><i class="fas fa-plus-circle"></i> Add Product</h3>
+      <button onclick="hide('addModal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('add_product') }}">
+      <div class="modal-body">
+        <div class="fg-row">
+          <div class="form-group"><label>Name *</label><input type="text" name="name" required/></div>
+          <div class="form-group"><label>Brand</label><input type="text" name="brand" placeholder="e.g. Coca-Cola"/></div>
+        </div>
+        <div class="fg-row">
+          <div class="form-group">
+            <label>Category *</label>
+            <select name="category" required>
+              <option value="">Select...</option>
+              {% for c in ['Cola','Lemon Drink','Orange Drink','Mango Drink','Energy Drink','Water','Juice','Soda','Mixed Fruit','Other'] %}
+              <option>{{ c }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Unit</label>
+            <select name="unit">
+              {% for u in ['bottle','can','pack','litre','carton','crate'] %}
+              <option>{{ u }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="fg-row">
+          <div class="form-group"><label>Quantity</label><input type="number" name="quantity" value="0" min="0"/></div>
+          <div class="form-group"><label>Cost Price (₹)</label><input type="number" name="price" step="0.01" value="0" min="0"/></div>
+        </div>
+        <div class="fg-row">
+          <div class="form-group"><label>MRP (₹)</label><input type="number" name="mrp" step="0.01" value="0" min="0"/></div>
+          <div class="form-group"><label>Supplier</label><input type="text" name="supplier"/></div>
+        </div>
+        <div class="fg-row">
+          <div class="form-group"><label>Expiry Date</label><input type="date" name="expiry_date"/></div>
+          <div class="form-group"><label>Notes</label><input type="text" name="notes"/></div>
+        </div>
+      </div>
+      <div class="modal-ftr">
+        <button type="button" class="btn btn-ghost" onclick="hide('addModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Product</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-bg" id="editModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3><i class="fas fa-pen"></i> Edit Product</h3>
+      <button onclick="hide('editModal')">&times;</button>
+    </div>
+    <form method="POST" id="editForm">
+      <div class="modal-body">
+        <div class="fg-row">
+          <div class="form-group"><label>Name *</label><input type="text" name="name" id="en" required/></div>
+          <div class="form-group"><label>Brand</label><input type="text" name="brand" id="eb"/></div>
+        </div>
+        <div class="fg-row">
+          <div class="form-group">
+            <label>Category *</label>
+            <select name="category" id="ec" required>
+              {% for c in ['Cola','Lemon Drink','Orange Drink','Mango Drink','Energy Drink','Water','Juice','Soda','Mixed Fruit','Other'] %}
+              <option>{{ c }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Unit</label>
+            <select name="unit" id="eu">
+              {% for u in ['bottle','can','pack','litre','carton','crate'] %}
+              <option>{{ u }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="fg-row">
+          <div class="form-group"><label>Quantity</label><input type="number" name="quantity" id="eq" min="0"/></div>
+          <div class="form-group"><label>Cost Price (₹)</label><input type="number" name="price" id="ep" step="0.01" min="0"/></div>
+        </div>
+        <div class="fg-row">
+          <div class="form-group"><label>MRP (₹)</label><input type="number" name="mrp" id="em" step="0.01" min="0"/></div>
+          <div class="form-group"><label>Supplier</label><input type="text" name="supplier" id="es"/></div>
+        </div>
+        <div class="fg-row">
+          <div class="form-group"><label>Expiry Date</label><input type="date" name="expiry_date" id="ed"/></div>
+          <div class="form-group"><label>Notes</label><input type="text" name="notes" id="eno"/></div>
+        </div>
+      </div>
+      <div class="modal-ftr">
+        <button type="button" class="btn btn-ghost" onclick="hide('editModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- SALE MODAL -->
+<div class="modal-bg" id="saleModal">
+  <div class="modal modal-sm">
+    <div class="modal-hdr">
+      <h3><i class="fas fa-receipt"></i> Record Transaction</h3>
+      <button onclick="hide('saleModal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('add_sale') }}">
+      <input type="hidden" name="product_id" id="spid"/>
+      <div class="modal-body">
+        <div class="sale-pname" id="spname"></div>
+        <div class="form-group">
+          <label>Type</label>
+          <div class="type-row">
+            <label class="tr-opt">
+              <input type="radio" name="type" value="OUT" checked/>
+              <span class="tr-lbl out"><i class="fas fa-arrow-up"></i> SALE OUT</span>
+            </label>
+            <label class="tr-opt">
+              <input type="radio" name="type" value="IN"/>
+              <span class="tr-lbl in"><i class="fas fa-arrow-down"></i> STOCK IN</span>
+            </label>
+          </div>
+        </div>
+        <div class="fg-row">
+          <div class="form-group"><label>Quantity *</label><input type="number" name="quantity" min="1" value="1" required/></div>
+          <div class="form-group"><label>Price (₹)</label><input type="number" name="price" id="sp" step="0.01" min="0"/></div>
+        </div>
+        <div class="form-group"><label>Customer</label><input type="text" name="customer" placeholder="Customer name (optional)"/></div>
+        <div class="form-group"><label>Note</label><input type="text" name="note" placeholder="Optional note"/></div>
+      </div>
+      <div class="modal-ftr">
+        <button type="button" class="btn btn-ghost" onclick="hide('saleModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+function show(id){document.getElementById(id).classList.add('active');}
+function hide(id){document.getElementById(id).classList.remove('active');}
+
+function showEdit(id,n,br,cat,qty,unit,price,mrp,sup,exp,notes){
+  document.getElementById('en').value=n;
+  document.getElementById('eb').value=br;
+  document.getElementById('ec').value=cat;
+  document.getElementById('eq').value=qty;
+  document.getElementById('eu').value=unit;
+  document.getElementById('ep').value=price;
+  document.getElementById('em').value=mrp;
+  document.getElementById('es').value=sup;
+  document.getElementById('ed').value=exp;
+  document.getElementById('eno').value=notes;
+  document.getElementById('editForm').action='/product/edit/'+id;
+  show('editModal');
+}
+function showSale(id,name,qty,price){
+  document.getElementById('spid').value=id;
+  document.getElementById('spname').textContent=name+' — Current stock: '+qty;
+  document.getElementById('sp').value=price;
+  show('saleModal');
+}
+function filterTable(){
+  const q=document.getElementById('searchBox').value.toLowerCase();
+  document.querySelectorAll('#invTable tbody tr').forEach(r=>{
+    r.style.display=r.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+
+// Charts
+const cats={{ categories|tojson }};
+const months={{ monthly|tojson }};
+const MONTH_NAMES=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const COLS=['#00b4d8','#06d6a0','#ffd166','#ef476f','#a855f7','#f97316','#38bdf8','#34d399'];
+
+if(cats.length){
+  new Chart(document.getElementById('catChart'),{
+    type:'doughnut',
+    data:{labels:cats.map(c=>c.category),datasets:[{data:cats.map(c=>c.total),backgroundColor:COLS,borderWidth:0}]},
+    options:{plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}},cutout:'65%'}
+  });
+}
+if(months.length){
+  new Chart(document.getElementById('revChart'),{
+    type:'bar',
+    data:{
+      labels:months.map(m=>MONTH_NAMES[parseInt(m.mon)-1]),
+      datasets:[{label:'Revenue ₹',data:months.map(m=>m.rev),backgroundColor:'#00b4d888',borderColor:'#00b4d8',borderWidth:2,borderRadius:6}]
+    },
+    options:{
+      plugins:{legend:{labels:{color:'#94a3b8'}}},
+      scales:{x:{ticks:{color:'#64748b'},grid:{color:'#1e293b'}},y:{ticks:{color:'#64748b'},grid:{color:'#1e293b'}}}
+    }
+  });
+}
+
+document.querySelectorAll('.sn').forEach(l=>l.addEventListener('click',function(){
+  document.querySelectorAll('.sn').forEach(x=>x.classList.remove('active'));
+  this.classList.add('active');
+}));
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Register — Balaji Enterprises{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-split">
+    <div class="as-left">
+      <div class="asl-logo"><i class="fas fa-droplet"></i></div>
+      <h2>Join Balaji Enterprises</h2>
+      <p>Start managing your cold drinks inventory today</p>
+      <ul class="asl-perks">
+        <li><i class="fas fa-check"></i> Free to get started</li>
+        <li><i class="fas fa-check"></i> Unlimited products</li>
+        <li><i class="fas fa-check"></i> Instant dashboard access</li>
+        <li><i class="fas fa-check"></i> Secure & private</li>
+      </ul>
+    </div>
+    <div class="as-right">
+      <div class="ar-head">
+        <h2>Create Account</h2>
+        <p>Set up your inventory workspace in seconds</p>
+      </div>
+      <form method="POST">
+        <div class="form-group">
+          <label><i class="fas fa-user"></i> Full Name</label>
+          <input type="text" name="name" placeholder="Your full name" required/>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-envelope"></i> Email</label>
+          <input type="email" name="email" placeholder="Your email address" required/>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> Password</label>
+          <input type="password" name="password" placeholder="Minimum 6 characters" required/>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> Confirm Password</label>
+          <input type="password" name="confirm_password" placeholder="Repeat your password" required/>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">
+          <i class="fas fa-user-plus"></i> Create Account
+        </button>
+      </form>
+      <div class="ar-foot">
+        <p>Already have an account? <a href="{{ url_for('login') }}">Login here</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>{% block title %}Balaji Enterprises — Cold Drinks{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <div class="nav-wrap">
+    <a href="{{ url_for('index') }}" class="nav-brand">
+      <div class="brand-drop"><i class="fas fa-droplet"></i></div>
+      <div>
+        <div class="brand-name">Balaji Enterprises</div>
+        <div class="brand-tag">Cold Drinks</div>
+      </div>
+    </a>
+    <div class="nav-menu" id="navMenu">
+      <a href="{{ url_for('index') }}" class="nm-link {% if request.endpoint=='index' %}is-active{% endif %}">Home</a>
+      <a href="{{ url_for('about') }}" class="nm-link {% if request.endpoint=='about' %}is-active{% endif %}">About</a>
+      <a href="{{ url_for('features') }}" class="nm-link {% if request.endpoint=='features' %}is-active{% endif %}">Features</a>
+      <a href="{{ url_for('contact') }}" class="nm-link {% if request.endpoint=='contact' %}is-active{% endif %}">Contact</a>
+      {% if session.get('user_id') %}
+        <a href="{{ url_for('dashboard') }}" class="nm-link {% if request.endpoint=='dashboard' %}is-active{% endif %}">Dashboard</a>
+        {% if session.get('role')=='admin' %}
+          <a href="{{ url_for('admin') }}" class="nm-link {% if request.endpoint=='admin' %}is-active{% endif %}">Admin</a>
+        {% endif %}
+        <a href="{{ url_for('logout') }}" class="nm-cta cta-ghost">Logout</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="nm-cta cta-ghost">Login</a>
+        <a href="{{ url_for('register') }}" class="nm-cta cta-fill">Get Started</a>
+      {% endif %}
+    </div>
+    <button class="ham" id="ham" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="toasts">
+      {% for cat,msg in messages %}
+        <div class="toast toast-{{ cat }}">
+          <i class="fas fa-{% if cat=='success' %}circle-check{% elif cat=='danger' %}circle-xmark{% elif cat=='warning' %}triangle-exclamation{% else %}circle-info{% endif %}"></i>
+          <span>{{ msg }}</span>
+          <button onclick="this.parentElement.remove()">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="fi-brand">
+      <div class="brand-drop sm"><i class="fas fa-droplet"></i></div>
+      <div>
+        <div class="fi-name">Balaji Enterprises</div>
+        <div class="fi-sub">Cold Drinks Management</div>
+      </div>
+    </div>
+    <div class="fi-nav">
+      <a href="{{ url_for('index') }}">Home</a>
+      <a href="{{ url_for('about') }}">About</a>
+      <a href="{{ url_for('features') }}">Features</a>
+      <a href="{{ url_for('contact') }}">Contact</a>
+    </div>
+    <div class="fi-copy">&copy; 2024 Balaji Enterprises. All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+  window.addEventListener('scroll',()=>
+    document.getElementById('navbar').classList.toggle('stuck',scrollY>60));
+  function toggleMenu(){
+    document.getElementById('navMenu').classList.toggle('open');
+  }
+  setTimeout(()=>{
+    document.querySelectorAll('.toast').forEach(t=>{t.style.opacity='0';setTimeout(()=>t.remove(),500);});
+  },4000);
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

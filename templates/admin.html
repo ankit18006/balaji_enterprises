@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Admin Panel — Balaji Enterprises{% endblock %}
+{% block content %}
+
+<div class="app-shell">
+  <aside class="sidebar sidebar-admin">
+    <div class="sb-profile">
+      <div class="sb-av admin-av">A</div>
+      <div class="sb-name">Administrator</div>
+      <div class="sb-role">Admin Panel</div>
+    </div>
+    <nav class="sb-nav">
+      <a href="#overview" class="sn active"><i class="fas fa-gauge"></i>Overview</a>
+      <a href="#users" class="sn"><i class="fas fa-users"></i>Users</a>
+      <a href="#products" class="sn"><i class="fas fa-boxes-stacked"></i>All Products</a>
+      <a href="#transactions" class="sn"><i class="fas fa-receipt"></i>Transactions</a>
+      <a href="#messages" class="sn"><i class="fas fa-envelope"></i>Messages</a>
+    </nav>
+    <div class="sb-bottom">
+      <a href="{{ url_for('logout') }}" class="sn sn-logout"><i class="fas fa-right-from-bracket"></i>Logout</a>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    <div class="am-top">
+      <div>
+        <h1 class="am-title">Admin Control Panel</h1>
+        <p class="am-sub">Platform-wide overview of Balaji Enterprises</p>
+      </div>
+      <div class="admin-badge-tag"><i class="fas fa-shield-halved"></i> Admin</div>
+    </div>
+
+    <!-- STATS -->
+    <div class="sc-grid" id="overview">
+      <div class="sc-card">
+        <div class="sc-ic" style="background:#a855f71a;color:#a855f7"><i class="fas fa-users"></i></div>
+        <div class="sc-info"><div class="sc-n">{{ users|length }}</div><div class="sc-l">Total Users</div></div>
+      </div>
+      <div class="sc-card">
+        <div class="sc-ic" style="background:#00b4d81a;color:#00b4d8"><i class="fas fa-boxes-stacked"></i></div>
+        <div class="sc-info"><div class="sc-n">{{ products|length }}</div><div class="sc-l">Total Products</div></div>
+      </div>
+      <div class="sc-card">
+        <div class="sc-ic" style="background:#ffd1661a;color:#ffd166"><i class="fas fa-indian-rupee-sign"></i></div>
+        <div class="sc-info"><div class="sc-n">₹{{ "%.0f"|format(total_value) }}</div><div class="sc-l">Inventory Value</div></div>
+      </div>
+      <div class="sc-card">
+        <div class="sc-ic" style="background:#06d6a01a;color:#06d6a0"><i class="fas fa-chart-line"></i></div>
+        <div class="sc-info"><div class="sc-n">₹{{ "%.0f"|format(total_revenue) }}</div><div class="sc-l">Total Revenue</div></div>
+      </div>
+      <div class="sc-card">
+        <div class="sc-ic" style="background:#ef476f1a;color:#ef476f"><i class="fas fa-envelope"></i></div>
+        <div class="sc-info"><div class="sc-n">{{ contacts|length }}</div><div class="sc-l">Contact Messages</div></div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="data-card" id="users">
+      <div class="dc-hdr"><h3><i class="fas fa-users"></i> All Users</h3></div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for u in users %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td><b>{{ u.name }}</b></td>
+              <td>{{ u.email }}</td>
+              <td><span class="badge-role {{ 'r-admin' if u.role=='admin' else 'r-user' }}">{{ u.role }}</span></td>
+              <td>{{ u.created_at[:10] }}</td>
+              <td>
+                {% if u.role!='admin' %}
+                <a href="{{ url_for('delete_user',uid=u.id) }}" class="btn btn-sm btn-del" onclick="return confirm('Delete {{ u.name }}?')">
+                  <i class="fas fa-trash"></i>
+                </a>
+                {% else %}<span class="text-dim">—</span>{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ALL PRODUCTS -->
+    <div class="data-card" id="products">
+      <div class="dc-hdr"><h3><i class="fas fa-boxes-stacked"></i> All Products</h3></div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>#</th><th>Name</th><th>Brand</th><th>Category</th><th>Owner</th><th>Qty</th><th>Cost</th><th>Value</th></tr></thead>
+          <tbody>
+            {% for p in products %}
+            <tr {% if p.quantity<10 %}class="row-low"{% endif %}>
+              <td>{{ loop.index }}</td>
+              <td><b>{{ p.name }}</b></td>
+              <td>{{ p.brand or '—' }}</td>
+              <td><span class="badge-cat">{{ p.category }}</span></td>
+              <td>{{ p.uname }}</td>
+              <td class="{% if p.quantity<10 %}text-danger{% endif %}"><b>{{ p.quantity }}</b></td>
+              <td>₹{{ "%.2f"|format(p.price) }}</td>
+              <td>₹{{ "%.2f"|format(p.quantity*p.price) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" class="tbl-empty">No products found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TRANSACTIONS -->
+    <div class="data-card" id="transactions">
+      <div class="dc-hdr"><h3><i class="fas fa-receipt"></i> All Transactions</h3></div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>#</th><th>User</th><th>Product</th><th>Type</th><th>Qty</th><th>Price</th><th>Total</th><th>Customer</th><th>Date</th></tr></thead>
+          <tbody>
+            {% for s in sales %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>{{ s.uname }}</td>
+              <td>{{ s.pname }}</td>
+              <td><span class="badge-tx {{ 's-in' if s.type=='IN' else 's-out' }}">{{ s.type }}</span></td>
+              <td>{{ s.quantity }}</td>
+              <td>₹{{ "%.2f"|format(s.price) }}</td>
+              <td>₹{{ "%.2f"|format(s.total) }}</td>
+              <td>{{ s.customer or '—' }}</td>
+              <td>{{ s.created_at[:16] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9" class="tbl-empty">No transactions found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="data-card" id="messages">
+      <div class="dc-hdr"><h3><i class="fas fa-envelope"></i> Contact Messages</h3></div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Subject</th><th>Message</th><th>Date</th></tr></thead>
+          <tbody>
+            {% for c in contacts %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>{{ c.name }}</td>
+              <td>{{ c.email }}</td>
+              <td>{{ c.phone or '—' }}</td>
+              <td>{{ c.subject or '—' }}</td>
+              <td>{{ c.message[:50] }}{% if c.message|length>50 %}...{% endif %}</td>
+              <td>{{ c.created_at[:10] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="tbl-empty">No messages yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+{% endblock %}

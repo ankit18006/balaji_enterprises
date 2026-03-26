@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Contact — Balaji Enterprises{% endblock %}
+{% block content %}
+
+<section class="page-banner">
+  <div class="container">
+    <div class="pb-pill"><i class="fas fa-envelope"></i> Get In Touch</div>
+    <h1>Contact <span class="em-blue">Balaji Enterprises</span></h1>
+    <p>Questions about our products, distribution, or the platform? We're here for you.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="contact-layout">
+      <div class="cl-info">
+        <h2>Let's Connect</h2>
+        <p>Reach out for distribution partnerships, bulk orders, or platform support.</p>
+        <div class="ci-list">
+          {% for icon,t,v in [
+            ('fas fa-location-dot','Address','Balaji Enterprises, Drinks Market, Hyderabad, Telangana — 500001'),
+            ('fas fa-phone','Phone','+91 98765 43210'),
+            ('fas fa-envelope','Email','info@balajienterprises.in'),
+            ('fas fa-clock','Business Hours','Mon – Sat: 8:00 AM – 7:00 PM'),
+          ] %}
+          <div class="ci-row">
+            <div class="ci-ic"><i class="{{ icon }}"></i></div>
+            <div>
+              <div class="ci-lbl">{{ t }}</div>
+              <div class="ci-val">{{ v }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="cl-form">
+        <h3>Send a Message</h3>
+        <form method="POST">
+          <div class="form-group">
+            <label>Name *</label>
+            <input type="text" name="name" placeholder="Your full name" required/>
+          </div>
+          <div class="fg-row">
+            <div class="form-group">
+              <label>Email *</label>
+              <input type="email" name="email" placeholder="Your email" required/>
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="text" name="phone" placeholder="Your phone"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Subject</label>
+            <input type="text" name="subject" placeholder="Subject"/>
+          </div>
+          <div class="form-group">
+            <label>Message *</label>
+            <textarea name="message" rows="5" placeholder="Write your message..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">
+            <i class="fas fa-paper-plane"></i> Send Message
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

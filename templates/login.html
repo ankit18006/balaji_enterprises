@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Login — Balaji Enterprises{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-split">
+    <div class="as-left">
+      <div class="asl-logo"><i class="fas fa-droplet"></i></div>
+      <h2>Balaji Enterprises</h2>
+      <p>Cold Drinks Management Platform</p>
+      <ul class="asl-perks">
+        <li><i class="fas fa-check"></i> Real-time stock tracking</li>
+        <li><i class="fas fa-check"></i> Sales analytics & charts</li>
+        <li><i class="fas fa-check"></i> Low stock alerts</li>
+        <li><i class="fas fa-check"></i> Multi-brand inventory</li>
+      </ul>
+    </div>
+    <div class="as-right">
+      <div class="ar-head">
+        <h2>Welcome Back</h2>
+        <p>Sign in to your management dashboard</p>
+      </div>
+      <form method="POST">
+        <div class="form-group">
+          <label><i class="fas fa-envelope"></i> Email</label>
+          <input type="email" name="email" placeholder="Your email address" required/>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> Password</label>
+          <input type="password" name="password" placeholder="Your password" required/>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </button>
+      </form>
+      <div class="ar-foot">
+        <p>No account yet? <a href="{{ url_for('register') }}">Register here</a></p>
+        <div class="demo-hint">
+          <i class="fas fa-circle-info"></i>
+          <span><b>Demo Admin:</b> admin@example.com / admin123</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

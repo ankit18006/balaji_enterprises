@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}About — Balaji Enterprises{% endblock %}
+{% block content %}
+
+<section class="page-banner">
+  <div class="container">
+    <div class="pb-pill"><i class="fas fa-droplet"></i> Our Story</div>
+    <h1>About <span class="em-blue">Balaji Enterprises</span></h1>
+    <p>A trusted name in cold drinks distribution, powered by smart management technology.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="about-grid">
+      <div class="ag-text">
+        <div class="sec-tag">Who We Are</div>
+        <h2>Keeping India Refreshed, One Bottle at a Time</h2>
+        <p>Balaji Enterprises is a leading cold drinks distribution business serving retailers, hotels, restaurants and institutions across the region. With a wide portfolio of top national beverage brands, we deliver freshness at scale.</p>
+        <p>Our digital management system empowers us to track every bottle from warehouse to customer, ensuring zero stockouts and maximum efficiency.</p>
+        <div class="ag-stats">
+          <div class="ags"><span>8+</span><label>Years in Business</label></div>
+          <div class="ags"><span>150+</span><label>Retail Partners</label></div>
+          <div class="ags"><span>30+</span><label>Drink Brands</label></div>
+        </div>
+      </div>
+      <div class="ag-cards">
+        {% for icon,t,d,c in [
+          ('fas fa-truck','Fast Distribution','Same-day delivery to all our retail partners in the region.','#00b4d8'),
+          ('fas fa-temperature-low','Cold Chain Ready','Maintaining product quality from storage to customer hands.','#06d6a0'),
+          ('fas fa-handshake','Trusted Partners','Official authorized distributor for leading beverage brands.','#ffd166'),
+        ] %}
+        <div class="agc">
+          <div class="agc-i" style="background:{{ c }}18;color:{{ c }}"><i class="{{ icon }}"></i></div>
+          <div>
+            <div class="agc-t">{{ t }}</div>
+            <div class="agc-d">{{ d }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section sec-light">
+  <div class="container">
+    <div class="sec-head">
+      <div class="sec-tag">Our Values</div>
+      <h2>What Makes Us Different</h2>
+    </div>
+    <div class="vals">
+      {% for icon,t,d in [
+        ('fas fa-star','Quality First','We stock only genuine products from authorized channels — no compromises.'),
+        ('fas fa-clock','On-Time Always','We pride ourselves on meeting delivery commitments every single time.'),
+        ('fas fa-users','Customer Focus','Every decision we make is centered on what is best for our partners.'),
+        ('fas fa-chart-line','Data-Driven','Smart inventory management means less waste and better profits for all.'),
+      ] %}
+      <div class="val-card">
+        <i class="{{ icon }}"></i>
+        <h3>{{ t }}</h3>
+        <p>{{ d }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="container">
+    <h2>Want to become a distribution partner?</h2>
+    <p>Get in touch with us and let's build something refreshing together.</p>
+    <a href="{{ url_for('contact') }}" class="btn btn-white btn-lg">Contact Us</a>
+  </div>
+</section>
+
+{% endblock %}
